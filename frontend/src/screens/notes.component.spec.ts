@@ -51,6 +51,60 @@ describe("Notes screen", () => {
     expect(fixture.nativeElement.textContent).not.toContain("Original title");
   });
 
+  it("[AC-008] lists saved notes in a single flat list ordered most-recently-edited first, each with a title and a timestamp", async () => {
+    TestBed.configureTestingModule({ imports: [Screen], providers: [provideRouter([])] });
+    const store = TestBed.inject(NotesStore);
+    store.notes.set([
+      {
+        id: "1",
+        title: "Older note",
+        content: "Older note\nBody",
+        created_at: "2026-12-01",
+        updated_at: "2026-12-01T09:00",
+      },
+      {
+        id: "2",
+        title: "Newest note",
+        content: "Newest note\nBody",
+        created_at: "2026-12-05",
+        updated_at: "2026-12-07T10:00",
+      },
+      {
+        id: "3",
+        title: "Middle note",
+        content: "Middle note\nBody",
+        created_at: "2026-12-03",
+        updated_at: "2026-12-06T08:00",
+      },
+    ]);
+
+    const fixture = TestBed.createComponent(Screen);
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    const root: HTMLElement = fixture.nativeElement;
+    const titles = Array.from(root.querySelectorAll("tbody tr td:nth-child(3) button")).map((el) =>
+      el.textContent?.trim(),
+    );
+    // Most-recently-edited first, in one flat list: no grouping, no section headers.
+    expect(titles).toEqual(["Newest note", "Middle note", "Older note"]);
+    // Each row shows a timestamp for when it was last edited, alongside its title.
+    expect(root.textContent).toContain("Today 10:00");
+  });
+
+  it("[AC-009] shows an empty-state message inviting me to create my first note when I have none saved", async () => {
+    TestBed.configureTestingModule({ imports: [Screen], providers: [provideRouter([])] });
+    TestBed.inject(NotesStore);
+
+    const fixture = TestBed.createComponent(Screen);
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    expect(fixture.nativeElement.textContent).toContain(
+      "No notes yet. Choose New note: the first line you type becomes the title.",
+    );
+  });
+
   it("[AC-016] lays out the search field and every column for a large screen", async () => {
     TestBed.configureTestingModule({ imports: [Screen], providers: [provideRouter([])] });
     const store = TestBed.inject(NotesStore);
