@@ -206,6 +206,87 @@ describe("Notes screen", () => {
     expect(fixture.nativeElement.textContent).toContain("A note to keep");
   });
 
+  it("[AC-010] filters the list in real time as search text is typed, hiding non-matching notes", async () => {
+    TestBed.configureTestingModule({ imports: [Screen], providers: [provideRouter([])] });
+    const store = TestBed.inject(NotesStore);
+    store.add("Grocery list\nMilk, eggs, bread");
+    store.add("Work plan\nFinish the report");
+
+    const fixture = TestBed.createComponent(Screen);
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    const root: HTMLElement = fixture.nativeElement;
+    const search = root.querySelector("#notes-search") as HTMLInputElement;
+    search.value = "grocery";
+    search.dispatchEvent(new Event("input"));
+    await fixture.whenStable();
+
+    expect(root.textContent).toContain("Grocery list");
+    expect(root.textContent).not.toContain("Work plan");
+  });
+
+  it("[AC-011] restores the full most-recently-edited-first list when the search field is cleared", async () => {
+    TestBed.configureTestingModule({ imports: [Screen], providers: [provideRouter([])] });
+    const store = TestBed.inject(NotesStore);
+    store.notes.set([
+      {
+        id: "1",
+        title: "Older note",
+        content: "Older note\nBody",
+        created_at: "2026-12-01",
+        updated_at: "2026-12-01T09:00",
+      },
+      {
+        id: "2",
+        title: "Newest note",
+        content: "Newest note\nBody",
+        created_at: "2026-12-05",
+        updated_at: "2026-12-07T10:00",
+      },
+    ]);
+
+    const fixture = TestBed.createComponent(Screen);
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    const root: HTMLElement = fixture.nativeElement;
+    const search = root.querySelector("#notes-search") as HTMLInputElement;
+    search.value = "newest";
+    search.dispatchEvent(new Event("input"));
+    await fixture.whenStable();
+    expect(root.textContent).not.toContain("Older note");
+
+    search.value = "";
+    search.dispatchEvent(new Event("input"));
+    await fixture.whenStable();
+
+    const titles = Array.from(root.querySelectorAll("tbody tr td:nth-child(3) button")).map((el) =>
+      el.textContent?.trim(),
+    );
+    expect(titles).toEqual(["Newest note", "Older note"]);
+  });
+
+  it("[AC-012] shows a clear 'no results' message when the search term matches no notes", async () => {
+    TestBed.configureTestingModule({ imports: [Screen], providers: [provideRouter([])] });
+    const store = TestBed.inject(NotesStore);
+    store.add("Grocery list\nMilk, eggs, bread");
+
+    const fixture = TestBed.createComponent(Screen);
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    const root: HTMLElement = fixture.nativeElement;
+    const search = root.querySelector("#notes-search") as HTMLInputElement;
+    search.value = "xyz-no-match";
+    search.dispatchEvent(new Event("input"));
+    await fixture.whenStable();
+
+    expect(root.textContent).toContain(
+      'No notes contain "xyz-no-match". Clear the search to see all 1 notes.',
+    );
+  });
+
   it("[AC-018] lets notes be created and viewed with no payment, subscription, billing or sign-up prompt", async () => {
     TestBed.configureTestingModule({ imports: [Screen], providers: [provideRouter([])] });
     const store = TestBed.inject(NotesStore);
