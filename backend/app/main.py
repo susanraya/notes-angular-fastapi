@@ -88,3 +88,13 @@ app.include_router(auth.router)
 async def health() -> dict[str, str]:
     """Liveness probe, and the only route here that is not a stub."""
     return {"status": "ok"}
+
+
+@app.get("/version")
+async def version() -> dict[str, str]:
+    """Diagnostic-only endpoint reporting the deployed backend version.
+
+    Carries no note data: notes are kept entirely in client-side browser
+    storage and never reach the backend (see AC-013, AC-014, AC-015).
+    """
+    return {"version": app.version}
