@@ -117,4 +117,41 @@ describe("Note screen", () => {
     await fixture.whenStable();
     expect(component.draft()).toBe("First note\nAlpha content, line one\nAlpha content, line two");
   });
+
+  it("[AC-016] lays out the editor and the notes-on-this-device panel side by side for a large screen", async () => {
+    TestBed.configureTestingModule({ imports: [Screen], providers: [provideRouter([])] });
+    const store = TestBed.inject(NotesStore);
+    store.add("First note\nFirst body");
+    store.add("Second note\nSecond body");
+
+    const fixture = TestBed.createComponent(Screen);
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    const root: HTMLElement = fixture.nativeElement;
+    const grid = root.querySelector("section")?.parentElement as HTMLElement;
+    // From the lg breakpoint up, the editor and the note list sit in two columns.
+    expect(grid.className).toContain("lg:grid-cols-");
+    const aside = root.querySelector("aside") as HTMLElement;
+    expect(aside.className).toContain("lg:border-l-2");
+  });
+
+  it("[AC-017] stacks the editor above the notes list and wraps long text on a small screen", async () => {
+    TestBed.configureTestingModule({ imports: [Screen], providers: [provideRouter([])] });
+    const store = TestBed.inject(NotesStore);
+    store.add("A".repeat(80) + "\nSome body text");
+
+    const fixture = TestBed.createComponent(Screen);
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    const root: HTMLElement = fixture.nativeElement;
+    const heading = root.querySelector("h1") as HTMLElement;
+    // Long, unbroken text wraps instead of forcing a horizontal scrollbar.
+    expect(heading.className).toContain("break-words");
+
+    const textarea = root.querySelector("#note-text") as HTMLElement;
+    expect(textarea.className).toContain("break-words");
+    expect(textarea.className).toContain("w-full");
+  });
 });

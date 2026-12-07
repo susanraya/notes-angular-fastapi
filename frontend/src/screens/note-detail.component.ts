@@ -35,7 +35,7 @@ const template = `
 
     <header class="mt-3 flex flex-wrap items-end justify-between gap-4 border-b-2 pb-4" [style.border-color]="brand.primaryColor">
       <div class="min-w-0">
-        <h1 class="text-[32px] font-bold leading-tight tracking-tight sm:text-[36px]" [style.font-family]="brand.fontHeading">{{ headingTitle() }}</h1>
+        <h1 class="break-words text-[32px] font-bold leading-tight tracking-tight sm:text-[36px]" [style.font-family]="brand.fontHeading">{{ headingTitle() }}</h1>
         <p class="mt-2 max-w-[62ch] text-sm" [style.color]="brand.neutralColor">{{ subline() }}</p>
       </div>
       @if (state() !== 'loading' && state() !== 'blocked') {
@@ -183,7 +183,7 @@ const template = `
                 Plain text. The first line becomes the title in your list.
               </p>
               <textarea uiTextarea id="note-text" name="note-text" rows="16"
-                        class="nt-area mt-2 h-96 w-full border-2 p-4 text-[15px] leading-7"
+                        class="nt-area mt-2 h-96 w-full border-2 p-4 text-[15px] leading-7 break-words"
                         [style.border-color]="brand.primaryColor"
                         [attr.aria-describedby]="fieldError() ? 'note-help note-error' : 'note-help'"
                         [attr.aria-invalid]="fieldError() ? 'true' : null"

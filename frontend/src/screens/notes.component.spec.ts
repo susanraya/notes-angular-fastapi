@@ -32,4 +32,57 @@ describe("Notes screen", () => {
     expect(fixture.componentInstance.notes().length).toBe(0);
     expect(fixture.nativeElement.textContent).toContain("No notes yet.");
   });
+
+  it("[AC-016] lays out the search field and every column for a large screen", async () => {
+    TestBed.configureTestingModule({ imports: [Screen], providers: [provideRouter([])] });
+    const store = TestBed.inject(NotesStore);
+    store.add("Grocery list\nMilk, eggs, bread");
+
+    const fixture = TestBed.createComponent(Screen);
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    const root: HTMLElement = fixture.nativeElement;
+    const search = root.querySelector("#notes-search") as HTMLInputElement;
+    // The search field grows to a fixed, comfortable width from the sm breakpoint up.
+    expect(search.className).toContain("sm:w-72");
+
+    const headers = Array.from(root.querySelectorAll("thead th")).map((th) =>
+      th.textContent?.trim(),
+    );
+    expect(headers).toEqual(["Select", "ID", "Title", "Preview", "Edited", "Created", "Words"]);
+
+    // Every column, including the ones hidden on small screens, is restored from sm/md up.
+    const idHeader = root.querySelectorAll("thead th")[1] as HTMLElement;
+    const previewHeader = root.querySelectorAll("thead th")[3] as HTMLElement;
+    expect(idHeader.className).toContain("sm:table-cell");
+    expect(previewHeader.className).toContain("md:table-cell");
+  });
+
+  it("[AC-017] hides the lower-priority columns and stretches the search field on a small screen", async () => {
+    TestBed.configureTestingModule({ imports: [Screen], providers: [provideRouter([])] });
+    const store = TestBed.inject(NotesStore);
+    store.add("Grocery list\nMilk, eggs, bread");
+
+    const fixture = TestBed.createComponent(Screen);
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    const root: HTMLElement = fixture.nativeElement;
+    const search = root.querySelector("#notes-search") as HTMLInputElement;
+    // Full-width by default, so it never forces the layout wider than a small viewport.
+    expect(search.className).toContain("w-full");
+
+    const headers = Array.from(root.querySelectorAll("thead th")) as HTMLElement[];
+    const [, idHeader, , previewHeader, , createdHeader, wordsHeader] = headers;
+    // ID, Preview, Created and Words are collapsed by default so the small screen never
+    // needs to scroll horizontally to read the Title and Edited columns.
+    expect(idHeader.className).toContain("hidden");
+    expect(previewHeader.className).toContain("hidden");
+    expect(createdHeader.className).toContain("hidden");
+    expect(wordsHeader.className).toContain("hidden");
+
+    const table = root.querySelector("table") as HTMLTableElement;
+    expect(table.className).not.toContain("min-w-");
+  });
 });

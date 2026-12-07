@@ -7,24 +7,24 @@ import { ScreenBase } from "@/lib/screen-base";
 import { UI_KIT } from "@/lib/ui";
 import { NotesStore } from "@/lib/notes-store";
 const template = `
-<div class="bg-white" [style.color]="brand.primaryColor" [style.font-family]="brand.fontBody">
-  <div class="flex items-end justify-between pb-4" [style.border-bottom]="rule">
-    <div>
+<div class="min-w-0 bg-white px-4 py-4 sm:px-6" [style.color]="brand.primaryColor" [style.font-family]="brand.fontBody">
+  <div class="flex flex-wrap items-end justify-between gap-3 pb-4" [style.border-bottom]="rule">
+    <div class="min-w-0">
       <p class="text-[11px] font-bold uppercase tracking-[0.18em]" [style.color]="brand.neutralColor">Stored on this device</p>
-      <h1 class="mt-1 text-3xl font-bold tracking-tight" [style.font-family]="brand.fontHeading">Notes</h1>
+      <h1 class="mt-1 break-words text-3xl font-bold tracking-tight" [style.font-family]="brand.fontHeading">Notes</h1>
     </div>
-    <button type="button" class="h-9 px-4 text-xs font-bold uppercase tracking-[0.14em] text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current" [style.background-color]="brand.primaryColor" [style.border-radius]="brand.radius" (click)="navigate('note-detail')">+ New note</button>
+    <button type="button" class="h-9 shrink-0 px-4 text-xs font-bold uppercase tracking-[0.14em] text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current" [style.background-color]="brand.primaryColor" [style.border-radius]="brand.radius" (click)="navigate('note-detail')">+ New note</button>
   </div>
 
-  <div class="flex items-center gap-4 py-4">
-    <div role="group" aria-label="Filter by when a note was last edited" class="flex" [style.border]="rule" [style.border-radius]="brand.radius">
+  <div class="flex flex-wrap items-center gap-3 py-4">
+    <div role="group" aria-label="Filter by when a note was last edited" class="flex flex-wrap" [style.border]="rule" [style.border-radius]="brand.radius">
       @for (v of views; track v; let i = $index) {
         <button type="button" [attr.aria-pressed]="view() === v" (click)="setView(v)" class="h-9 px-4 text-xs font-bold uppercase tracking-[0.14em] focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-current" [style.border-left]="i ? rule : 'none'" [style.background-color]="view() === v ? brand.primaryColor : '#fff'" [style.color]="view() === v ? '#fff' : brand.primaryColor">{{ v }}</button>
       }
     </div>
     <label for="notes-search" class="sr-only">Search note text</label>
-    <input id="notes-search" [ngModel]="query()" (ngModelChange)="query.set($event)" placeholder="Search note text" class="h-9 w-72 bg-white px-3 text-sm outline-none focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-current" [style.border]="rule" [style.border-radius]="brand.radius" />
-    <p class="ml-auto text-xs font-semibold tabular-nums" aria-live="polite">
+    <input id="notes-search" [ngModel]="query()" (ngModelChange)="query.set($event)" placeholder="Search note text" class="h-9 w-full bg-white px-3 text-sm outline-none focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-current sm:w-72" [style.border]="rule" [style.border-radius]="brand.radius" />
+    <p class="text-xs font-semibold tabular-nums sm:ml-auto" aria-live="polite">
       @if (status()) {
         {{ status() }}
       } @else if (picked().length) {
@@ -41,30 +41,30 @@ const template = `
     }
   </div>
 
-  <table class="w-full text-[13px]" [style.border-top]="rule">
+  <table class="w-full table-fixed text-[13px]" [style.border-top]="rule">
     <thead>
       <tr class="text-left text-[11px] uppercase tracking-[0.14em]" [style.border-bottom]="rule" [style.color]="brand.neutralColor">
         <th scope="col" class="w-8 py-2"><span class="sr-only">Select</span></th>
-        <th scope="col" class="py-2 font-bold">ID</th>
+        <th scope="col" class="hidden w-14 py-2 font-bold sm:table-cell">ID</th>
         <th scope="col" class="py-2 font-bold">Title</th>
-        <th scope="col" class="py-2 font-bold">Preview</th>
-        <th scope="col" class="py-2 font-bold">Edited</th>
-        <th scope="col" class="py-2 font-bold">Created</th>
-        <th scope="col" class="py-2 text-right font-bold">Words</th>
+        <th scope="col" class="hidden py-2 font-bold md:table-cell">Preview</th>
+        <th scope="col" class="w-20 py-2 font-bold sm:w-28">Edited</th>
+        <th scope="col" class="hidden w-20 py-2 font-bold sm:table-cell">Created</th>
+        <th scope="col" class="hidden w-16 py-2 text-right font-bold sm:table-cell">Words</th>
       </tr>
     </thead>
     <tbody>
       @for (n of pageRows(); track n.id) {
         <tr class="hover:bg-black/[0.03]" [style.border-bottom]="hair" [style.background-color]="picked().includes(n.id) ? selBg : null">
           <td class="py-2"><input type="checkbox" [attr.aria-label]="'Select ' + n.title" [checked]="picked().includes(n.id)" (change)="toggle(n.id)" [style.accent-color]="brand.primaryColor" /></td>
-          <td class="py-2 tabular-nums" [style.color]="brand.neutralColor">{{ n.id }}</td>
-          <td class="max-w-[22rem] py-2 font-semibold">
+          <td class="hidden truncate py-2 tabular-nums sm:table-cell" [style.color]="brand.neutralColor">{{ n.id }}</td>
+          <td class="max-w-0 py-2 font-semibold">
             <button type="button" class="block w-full truncate text-left hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current" (click)="open(n)">{{ n.title }}</button>
           </td>
-          <td class="max-w-[20rem] truncate py-2" [style.color]="brand.neutralColor">{{ preview(n) }}</td>
-          <td class="py-2 tabular-nums">{{ edited(n) }}</td>
-          <td class="py-2 tabular-nums">{{ created(n) }}</td>
-          <td class="py-2 text-right font-semibold tabular-nums">{{ words(n) }}</td>
+          <td class="hidden max-w-0 truncate py-2 md:table-cell" [style.color]="brand.neutralColor">{{ preview(n) }}</td>
+          <td class="truncate py-2 tabular-nums">{{ edited(n) }}</td>
+          <td class="hidden truncate py-2 tabular-nums sm:table-cell">{{ created(n) }}</td>
+          <td class="hidden text-right font-semibold tabular-nums sm:table-cell">{{ words(n) }}</td>
         </tr>
       }
     </tbody>
@@ -80,7 +80,7 @@ const template = `
     }
   }
 
-  <div class="flex items-center justify-between pt-3 text-xs font-semibold tabular-nums">
+  <div class="flex flex-wrap items-center justify-between gap-2 pt-3 text-xs font-semibold tabular-nums">
     <span>Page {{ current() }} of {{ pages() }}</span>
     <span class="flex gap-2">
       <button type="button" class="h-8 px-3 font-bold uppercase disabled:opacity-30 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current" [style.border]="rule" [style.border-radius]="brand.radius" [disabled]="current() <= 1" (click)="prev()" aria-label="Previous page of notes">Prev</button>
