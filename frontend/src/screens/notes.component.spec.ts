@@ -85,4 +85,28 @@ describe("Notes screen", () => {
     const table = root.querySelector("table") as HTMLTableElement;
     expect(table.className).not.toContain("min-w-");
   });
+
+  it("[AC-018] lets notes be created and viewed with no payment, subscription, billing or sign-up prompt", async () => {
+    TestBed.configureTestingModule({ imports: [Screen], providers: [provideRouter([])] });
+    const store = TestBed.inject(NotesStore);
+    store.add("Grocery list\nMilk, eggs, bread");
+
+    const fixture = TestBed.createComponent(Screen);
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    const text = (fixture.nativeElement.textContent as string).toLowerCase();
+    for (const word of [
+      "payment",
+      "subscription",
+      "billing",
+      "sign up",
+      "sign-up",
+      "upgrade",
+      "trial",
+      "pricing",
+    ]) {
+      expect(text).not.toContain(word);
+    }
+  });
 });
