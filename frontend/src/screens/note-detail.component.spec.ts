@@ -71,4 +71,50 @@ describe("Note screen", () => {
 
     expect(store.notes().length).toBe(0);
   });
+
+  it("[AC-003] displays the full plain-text content of a note selected from the list", async () => {
+    TestBed.configureTestingModule({ imports: [Screen], providers: [provideRouter([])] });
+    const store = TestBed.inject(NotesStore);
+    store.add("First note\nLine one of the first note");
+    const second = store.add(
+      "Second note\nLine two\nAnd a third line of plain text, read back in full",
+    );
+
+    const fixture = TestBed.createComponent(Screen);
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    const component = fixture.componentInstance;
+    component.openNoteById(second.id);
+    await fixture.whenStable();
+
+    expect(component.draft()).toBe(
+      "Second note\nLine two\nAnd a third line of plain text, read back in full",
+    );
+
+    const textarea: HTMLTextAreaElement = fixture.nativeElement.querySelector("#note-text");
+    expect(textarea.value).toBe(
+      "Second note\nLine two\nAnd a third line of plain text, read back in full",
+    );
+  });
+
+  it("[AC-003] shows the newly opened note's full content after switching between saved notes", async () => {
+    TestBed.configureTestingModule({ imports: [Screen], providers: [provideRouter([])] });
+    const store = TestBed.inject(NotesStore);
+    const first = store.add("First note\nAlpha content, line one\nAlpha content, line two");
+    const second = store.add("Second note\nBeta content in full");
+
+    const fixture = TestBed.createComponent(Screen);
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    const component = fixture.componentInstance;
+    component.openNoteById(second.id);
+    await fixture.whenStable();
+    expect(component.draft()).toBe("Second note\nBeta content in full");
+
+    component.openNoteById(first.id);
+    await fixture.whenStable();
+    expect(component.draft()).toBe("First note\nAlpha content, line one\nAlpha content, line two");
+  });
 });
