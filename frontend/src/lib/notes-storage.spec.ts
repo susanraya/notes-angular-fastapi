@@ -63,6 +63,19 @@ describe("notes-storage", () => {
     expect(loaded).toEqual([note]);
   });
 
+  it("[AC-006] a note removed before saving is no longer present when storage is loaded again", () => {
+    const keep = makeNote({ id: crypto.randomUUID(), title: "Keep me" });
+    const gone = makeNote({ id: crypto.randomUUID(), title: "Delete me" });
+    saveNotes([keep, gone]);
+
+    const remaining = loadNotes().filter((n) => n.id !== gone.id);
+    saveNotes(remaining);
+
+    const loaded = loadNotes();
+    expect(loaded).toEqual([keep]);
+    expect(loaded.find((n) => n.id === gone.id)).toBeUndefined();
+  });
+
   it("[AC-014] reports failure instead of throwing when the browser refuses the write", () => {
     const spy = vi.spyOn(window.localStorage.__proto__, "setItem").mockImplementation(() => {
       throw new Error("QuotaExceededError");

@@ -173,6 +173,60 @@ describe("Note screen", () => {
     expect(fixture.nativeElement.textContent).not.toContain("Original title");
   });
 
+  it("[AC-006] removes the note from storage and the list when a delete is confirmed", async () => {
+    TestBed.configureTestingModule({ imports: [Screen], providers: [provideRouter([])] });
+    const store = TestBed.inject(NotesStore);
+    const keep = store.add("Keep this note\nSome body text");
+    const gone = store.add("Delete this note\nSome other body text");
+
+    const fixture = TestBed.createComponent(Screen);
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    const component = fixture.componentInstance;
+    component.openNoteById(gone.id);
+    await fixture.whenStable();
+
+    component.askDelete();
+    await fixture.whenStable();
+    expect(component.confirmDelete()).toBe(true);
+
+    component.deleteNow();
+    await fixture.whenStable();
+
+    expect(store.notes().find((n) => n.id === gone.id)).toBeUndefined();
+    expect(store.notes().length).toBe(1);
+    expect(store.notes()[0].id).toBe(keep.id);
+    const asideList = fixture.nativeElement.querySelector("aside")?.textContent ?? "";
+    expect(asideList).not.toContain("Delete this note");
+  });
+
+  it("[AC-007] retains the note and still shows it when a delete is cancelled before confirming", async () => {
+    TestBed.configureTestingModule({ imports: [Screen], providers: [provideRouter([])] });
+    const store = TestBed.inject(NotesStore);
+    const note = store.add("A note to keep\nSome body text");
+
+    const fixture = TestBed.createComponent(Screen);
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    const component = fixture.componentInstance;
+    component.openNoteById(note.id);
+    await fixture.whenStable();
+
+    component.askDelete();
+    await fixture.whenStable();
+    expect(component.confirmDelete()).toBe(true);
+
+    component.cancelDelete();
+    await fixture.whenStable();
+
+    expect(component.confirmDelete()).toBe(false);
+    expect(store.notes().find((n) => n.id === note.id)).toBeTruthy();
+    expect(store.notes().length).toBe(1);
+    expect(fixture.nativeElement.textContent).toContain("A note to keep");
+  });
+
   it("[AC-016] lays out the editor and the notes-on-this-device panel side by side for a large screen", async () => {
     TestBed.configureTestingModule({ imports: [Screen], providers: [provideRouter([])] });
     const store = TestBed.inject(NotesStore);

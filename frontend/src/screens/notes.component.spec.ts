@@ -104,6 +104,54 @@ describe("Notes screen", () => {
     expect(table.className).not.toContain("min-w-");
   });
 
+  it("[AC-006] removes a confirmed-deleted note from storage so it no longer appears in the list", async () => {
+    TestBed.configureTestingModule({ imports: [Screen], providers: [provideRouter([])] });
+    const store = TestBed.inject(NotesStore);
+    const keep = store.add("Keep this note\nSome body text");
+    const gone = store.add("Delete this note\nSome other body text");
+
+    const fixture = TestBed.createComponent(Screen);
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    const component = fixture.componentInstance;
+    component.toggle(gone.id);
+    component.askDelete();
+    await fixture.whenStable();
+    expect(component.confirming()).toBe(true);
+
+    component.deleteSelected();
+    await fixture.whenStable();
+
+    expect(store.notes().find((n) => n.id === gone.id)).toBeUndefined();
+    expect(store.notes().length).toBe(1);
+    expect(store.notes()[0].id).toBe(keep.id);
+    expect(fixture.nativeElement.textContent).not.toContain("Delete this note");
+  });
+
+  it("[AC-007] keeps the note in the list when a delete is cancelled before confirming", async () => {
+    TestBed.configureTestingModule({ imports: [Screen], providers: [provideRouter([])] });
+    const store = TestBed.inject(NotesStore);
+    const note = store.add("A note to keep\nSome body text");
+
+    const fixture = TestBed.createComponent(Screen);
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    const component = fixture.componentInstance;
+    component.toggle(note.id);
+    component.askDelete();
+    await fixture.whenStable();
+    expect(component.confirming()).toBe(true);
+
+    component.cancelDelete();
+    await fixture.whenStable();
+
+    expect(component.confirming()).toBe(false);
+    expect(store.notes().find((n) => n.id === note.id)).toBeTruthy();
+    expect(fixture.nativeElement.textContent).toContain("A note to keep");
+  });
+
   it("[AC-018] lets notes be created and viewed with no payment, subscription, billing or sign-up prompt", async () => {
     TestBed.configureTestingModule({ imports: [Screen], providers: [provideRouter([])] });
     const store = TestBed.inject(NotesStore);
