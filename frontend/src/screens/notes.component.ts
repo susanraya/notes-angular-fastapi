@@ -1,10 +1,11 @@
 // @ts-nocheck -- generated from the approved design under its plain-JavaScript contract; not hand-written TypeScript.
 /* eslint-disable @typescript-eslint/no-unused-vars */
-import { Component, signal, computed } from "@angular/core";
+import { Component, signal, computed, inject } from "@angular/core";
 import { FormsModule } from "@angular/forms";
 
 import { ScreenBase } from "@/lib/screen-base";
 import { UI_KIT } from "@/lib/ui";
+import { NotesStore } from "@/lib/notes-store";
 const template = `
 <div class="bg-white" [style.color]="brand.primaryColor" [style.font-family]="brand.fontBody">
   <div class="flex items-end justify-between pb-4" [style.border-bottom]="rule">
@@ -22,7 +23,7 @@ const template = `
       }
     </div>
     <label for="notes-search" class="sr-only">Search note text</label>
-    <input id="notes-search" [(ngModel)]="query" placeholder="Search note text" class="h-9 w-72 bg-white px-3 text-sm outline-none focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-current" [style.border]="rule" [style.border-radius]="brand.radius" />
+    <input id="notes-search" [ngModel]="query()" (ngModelChange)="query.set($event)" placeholder="Search note text" class="h-9 w-72 bg-white px-3 text-sm outline-none focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-current" [style.border]="rule" [style.border-radius]="brand.radius" />
     <p class="ml-auto text-xs font-semibold tabular-nums" aria-live="polite">
       @if (status()) {
         {{ status() }}
@@ -101,71 +102,9 @@ export default class Screen extends ScreenBase {
   views = ["All", "Today", "Last 7 days", "Older"];
   pageSize = 8;
 
-  notes = signal([
-    {
-      id: "N-0184",
-      title: "Sourdough starter: feed at 8am, 1:2:2",
-      content: "Sourdough starter: feed at 8am, 1:2:2\nDark rye from the market stall, not the supermarket bag. Second fold after forty minutes, then into the fridge overnight.",
-      created_at: "2026-11-02",
-      updated_at: "2026-12-07T09:14",
-    },
-    {
-      id: "N-0183",
-      title: "Dentist moved to 14 January, 11:30",
-      content: "Dentist moved to 14 January, 11:30\nAsk about the chipped molar on the lower left. Bring the referral letter from Dr Halvorsen.",
-      created_at: "2026-12-06",
-      updated_at: "2026-12-07T08:02",
-    },
-    {
-      id: "N-0182",
-      title: "Meter readings, flat 3B",
-      content: "Meter readings, flat 3B\nGas 48217, electric 10934. Taken on the first Sunday of the month so the readings line up with the bill.",
-      created_at: "2026-10-05",
-      updated_at: "2026-12-06T19:41",
-    },
-    {
-      id: "N-0181",
-      title: "Books to look for at Dalston library",
-      content: "Books to look for at Dalston library\nAnnie Ernaux, The Years. Mircea Cartarescu, Solenoid. The Gormenghast one Priya kept talking about on the bus.",
-      created_at: "2026-09-18",
-      updated_at: "2026-12-04T21:07",
-    },
-    {
-      id: "N-0180",
-      title: "Mum's chicken paprikash, over the phone",
-      content: "Mum's chicken paprikash, over the phone\nOnions low and slow for twenty minutes. Paprika goes in off the heat or it turns bitter. Temper the sour cream with a ladle of sauce first.",
-      created_at: "2026-08-11",
-      updated_at: "2026-12-02T17:25",
-    },
-    {
-      id: "N-0179",
-      title: "Bike service: new chain, rear pads",
-      content: "Bike service: new chain, rear pads\nThe shop on Morning Lane quoted 62 pounds including labour. Drop it off before nine, they shut at half five.",
-      created_at: "2026-11-21",
-      updated_at: "2026-11-30T12:50",
-    },
-    {
-      id: "N-0178",
-      title: "Packing list for Krakow, four nights",
-      content: "Packing list for Krakow, four nights\nThermals, the grey coat, charger for the camera. Passport expires in March so it is still fine.",
-      created_at: "2026-11-15",
-      updated_at: "2026-11-28T07:36",
-    },
-    {
-      id: "N-0177",
-      title: "Things to raise in Tuesday's one to one",
-      content: "Things to raise in Tuesday's one to one\nHandover for the December cover weeks. Whether the Thursday standup can move to Wednesday morning.",
-      created_at: "2026-10-29",
-      updated_at: "2026-11-19T22:13",
-    },
-    {
-      id: "N-0176",
-      title: "Radiator bleed key lives in the hall drawer",
-      content: "Radiator bleed key lives in the hall drawer\nUnder the takeaway menus. Bleed the bedroom radiator first, it is always the loudest one.",
-      created_at: "2026-09-02",
-      updated_at: "2026-10-27T16:05",
-    },
-  ]);
+  private readonly store = inject(NotesStore);
+
+  notes = this.store.notes;
 
   view = signal("All");
   query = signal("");
@@ -194,14 +133,20 @@ export default class Screen extends ScreenBase {
     const v = this.view();
     return this.sorted().filter((n) => {
       const d = this.dayGap(n.updated_at);
-      const inView = v === "All" || (v === "Today" && d === 0) || (v === "Last 7 days" && d >= 1 && d <= 7) || (v === "Older" && d > 7);
+      const inView =
+        v === "All" ||
+        (v === "Today" && d === 0) ||
+        (v === "Last 7 days" && d >= 1 && d <= 7) ||
+        (v === "Older" && d > 7);
       return inView && (q === "" || n.content.toLowerCase().includes(q));
     });
   });
 
   pages = computed(() => Math.max(1, Math.ceil(this.rows().length / this.pageSize)));
   current = computed(() => Math.min(this.page(), this.pages()));
-  pageRows = computed(() => this.rows().slice((this.current() - 1) * this.pageSize, this.current() * this.pageSize));
+  pageRows = computed(() =>
+    this.rows().slice((this.current() - 1) * this.pageSize, this.current() * this.pageSize),
+  );
 
   dayGap(stamp) {
     const day = stamp.split("T")[0];
@@ -260,11 +205,13 @@ export default class Screen extends ScreenBase {
   deleteSelected() {
     const ids = this.picked();
     const count = ids.length;
-    this.notes.set(this.notes().filter((n) => !ids.includes(n.id)));
+    ids.forEach((id) => this.store.remove(id));
     this.picked.set([]);
     this.confirming.set(false);
     this.page.set(1);
-    this.status.set(count === 1 ? "1 note deleted from this device." : count + " notes deleted from this device.");
+    this.status.set(
+      count === 1 ? "1 note deleted from this device." : count + " notes deleted from this device.",
+    );
   }
 
   open(n) {

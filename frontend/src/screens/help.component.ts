@@ -1,5 +1,5 @@
 // @ts-nocheck -- generated from the approved design under its plain-JavaScript contract; not hand-written TypeScript.
-/* eslint-disable @typescript-eslint/no-unused-vars */
+
 import { Component, signal, computed } from "@angular/core";
 import { FormsModule } from "@angular/forms";
 
@@ -235,128 +235,128 @@ const template = `
   template,
 })
 export default class Screen extends ScreenBase {
-  query = signal('');
-  openId = signal('create');
+  query = signal("");
+  openId = signal("create");
   acknowledged = signal(false);
-  storageState = signal('ready');
-  lastChecked = signal('7 Dec 2026, 09:14');
+  storageState = signal("ready");
+  lastChecked = signal("7 Dec 2026, 09:14");
   checks = signal(0);
   skeleton = [1, 2, 3, 4, 5, 6];
 
   about = [
-    { term: 'Version', detail: '1.4.0' },
-    { term: 'Released', detail: '2 Dec 2026' },
-    { term: 'Accounts', detail: 'None' },
-    { term: 'Price', detail: 'Free' }
+    { term: "Version", detail: "1.4.0" },
+    { term: "Released", detail: "2 Dec 2026" },
+    { term: "Accounts", detail: "None" },
+    { term: "Price", detail: "Free" },
   ];
 
   facts = signal([
-    { icon: 'X', label: 'Not synced.', text: 'No copy exists on any server.' },
-    { icon: 'X', label: 'Not backed up.', text: 'Deleting is final, there is no bin.' },
-    { icon: 'Check', label: 'Private.', text: 'Text never leaves this browser.' },
-    { icon: 'Check', label: 'Offline.', text: 'Works with no connection at all.' }
+    { icon: "X", label: "Not synced.", text: "No copy exists on any server." },
+    { icon: "X", label: "Not backed up.", text: "Deleting is final, there is no bin." },
+    { icon: "Check", label: "Private.", text: "Text never leaves this browser." },
+    { icon: "Check", label: "Offline.", text: "Works with no connection at all." },
   ]);
 
   ledger = signal([
-    { item: 'Notes stored', value: '128', flag: false },
-    { item: 'Text stored', value: '312 KB', flag: false },
-    { item: 'Last saved', value: '7 Dec 2026, 09:14', flag: false },
-    { item: 'Kept in', value: 'This browser', flag: false },
-    { item: 'Sent to a server', value: 'Never', flag: false },
-    { item: 'Backup copies', value: 'None', flag: true }
+    { item: "Notes stored", value: "128", flag: false },
+    { item: "Text stored", value: "312 KB", flag: false },
+    { item: "Last saved", value: "7 Dec 2026, 09:14", flag: false },
+    { item: "Kept in", value: "This browser", flag: false },
+    { item: "Sent to a server", value: "Never", flag: false },
+    { item: "Backup copies", value: "None", flag: true },
   ]);
 
   topics = signal([
     {
-      id: 'create',
-      title: 'Write a new note',
-      summary: 'Start from the notes list. The first line becomes the title.',
+      id: "create",
+      title: "Write a new note",
+      summary: "Start from the notes list. The first line becomes the title.",
       steps: [
-        'Open Notes and choose New note.',
-        'Type plain text. The first line is used as the title in the list.',
-        'Leave the editor and the note is saved with the time of writing.',
-        'A note you typed nothing into is discarded, not saved to the list.'
-      ]
+        "Open Notes and choose New note.",
+        "Type plain text. The first line is used as the title in the list.",
+        "Leave the editor and the note is saved with the time of writing.",
+        "A note you typed nothing into is discarded, not saved to the list.",
+      ],
     },
     {
-      id: 'read',
-      title: 'Read a saved note',
-      summary: 'Select any row in the list to see the whole text.',
+      id: "read",
+      title: "Read a saved note",
+      summary: "Select any row in the list to see the whole text.",
       steps: [
-        'Select the note in the list, or press Enter on it from the keyboard.',
-        'The full text opens, exactly as you typed it.',
-        'Press Back to notes to return to the list in the same place.'
-      ]
+        "Select the note in the list, or press Enter on it from the keyboard.",
+        "The full text opens, exactly as you typed it.",
+        "Press Back to notes to return to the list in the same place.",
+      ],
     },
     {
-      id: 'edit',
-      title: 'Change a note',
-      summary: 'Editing updates the text and the edited time.',
+      id: "edit",
+      title: "Change a note",
+      summary: "Editing updates the text and the edited time.",
       steps: [
-        'Open the note and change the text.',
-        'Save. The edited time is set to now, so the note moves to the top of the list.',
-        'Change the first line and the title shown in the list changes with it.'
-      ]
+        "Open the note and change the text.",
+        "Save. The edited time is set to now, so the note moves to the top of the list.",
+        "Change the first line and the title shown in the list changes with it.",
+      ],
     },
     {
-      id: 'delete',
-      title: 'Delete a note',
-      summary: 'Two steps, because there is nothing to restore from.',
+      id: "delete",
+      title: "Delete a note",
+      summary: "Two steps, because there is nothing to restore from.",
       steps: [
-        'Open the note you no longer want and choose Delete.',
-        'Confirm. The note is removed from this browser straight away.',
-        'Cancel at the confirm step and the note is kept, still in the list.'
-      ]
+        "Open the note you no longer want and choose Delete.",
+        "Confirm. The note is removed from this browser straight away.",
+        "Cancel at the confirm step and the note is kept, still in the list.",
+      ],
     },
     {
-      id: 'search',
-      title: 'Find a note',
-      summary: 'Search is the only way to narrow the list.',
+      id: "search",
+      title: "Find a note",
+      summary: "Search is the only way to narrow the list.",
       steps: [
-        'Type in the search field above the notes list.',
-        'The list narrows as you type and matches any text in the note, not only the title.',
-        'When nothing matches you get a short no results message, not a blank page.',
-        'Clear the field to get the whole list back.'
-      ]
+        "Type in the search field above the notes list.",
+        "The list narrows as you type and matches any text in the note, not only the title.",
+        "When nothing matches you get a short no results message, not a blank page.",
+        "Clear the field to get the whole list back.",
+      ],
     },
     {
-      id: 'order',
-      title: 'How the list is ordered',
-      summary: 'Most recently edited first, with no folders or tags.',
+      id: "order",
+      title: "How the list is ordered",
+      summary: "Most recently edited first, with no folders or tags.",
       steps: [
-        'Every save moves a note to the top of the list.',
-        'Each row shows the first line and the time it was last edited.',
-        'There are no tags, folders, pinning or formatting. Notes are plain text.'
-      ]
+        "Every save moves a note to the top of the list.",
+        "Each row shows the first line and the time it was last edited.",
+        "There are no tags, folders, pinning or formatting. Notes are plain text.",
+      ],
     },
     {
-      id: 'loss',
-      title: 'What can erase your notes',
-      summary: 'Four ordinary browser actions wipe everything in one go.',
+      id: "loss",
+      title: "What can erase your notes",
+      summary: "Four ordinary browser actions wipe everything in one go.",
       steps: [
-        'Clearing browsing data, cookies or site data for this page.',
-        'Private or incognito windows, which forget everything when closed.',
-        'A browser set to clear site data every time it quits.',
-        'Reinstalling the browser or resetting the device.'
-      ]
+        "Clearing browsing data, cookies or site data for this page.",
+        "Private or incognito windows, which forget everything when closed.",
+        "A browser set to clear site data every time it quits.",
+        "Reinstalling the browser or resetting the device.",
+      ],
     },
     {
-      id: 'move',
-      title: 'Moving to another browser or device',
-      summary: 'Notes do not travel, so copy the text out yourself.',
+      id: "move",
+      title: "Moving to another browser or device",
+      summary: "Notes do not travel, so copy the text out yourself.",
       steps: [
-        'Opening this app in another browser or on another device shows an empty list.',
-        'To keep anything, open the note, select the text and paste it somewhere you do back up.',
-        'There is no export file and no import, because there is no account to attach one to.'
-      ]
-    }
+        "Opening this app in another browser or on another device shows an empty list.",
+        "To keep anything, open the note, select the text and paste it somewhere you do back up.",
+        "There is no export file and no import, because there is no account to attach one to.",
+      ],
+    },
   ]);
 
   results = computed(() => {
     const q = this.query().trim().toLowerCase();
     if (!q) return this.topics();
     return this.topics().filter((t) => {
-      const hay = (t.title + ' ' + t.summary + ' ' + t.steps.join(' ')).toLowerCase();
+      const hay = (t.title + " " + t.summary + " " + t.steps.join(" ")).toLowerCase();
       return hay.indexOf(q) !== -1;
     });
   });
@@ -366,11 +366,11 @@ export default class Screen extends ScreenBase {
   }
 
   toggle(id) {
-    this.openId.set(this.openId() === id ? '' : id);
+    this.openId.set(this.openId() === id ? "" : id);
   }
 
   clearSearch() {
-    this.query.set('');
+    this.query.set("");
   }
 
   setAck(event) {
@@ -378,16 +378,16 @@ export default class Screen extends ScreenBase {
   }
 
   recheck() {
-    if (this.storageState() === 'checking') return;
-    this.storageState.set('checking');
+    if (this.storageState() === "checking") return;
+    this.storageState.set("checking");
     const n = this.checks() + 1;
     this.checks.set(n);
     setTimeout(() => {
       if (n % 3 === 0) {
-        this.storageState.set('error');
+        this.storageState.set("error");
       } else {
-        this.lastChecked.set('just now');
-        this.storageState.set('ready');
+        this.lastChecked.set("just now");
+        this.storageState.set("ready");
       }
     }, 700);
   }

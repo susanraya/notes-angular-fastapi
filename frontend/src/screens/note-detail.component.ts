@@ -1,10 +1,11 @@
 // @ts-nocheck -- generated from the approved design under its plain-JavaScript contract; not hand-written TypeScript.
-/* eslint-disable @typescript-eslint/no-unused-vars */
-import { Component, signal, computed } from "@angular/core";
+
+import { Component, OnDestroy, signal, computed, inject } from "@angular/core";
 import { FormsModule } from "@angular/forms";
 
 import { ScreenBase } from "@/lib/screen-base";
 import { UI_KIT } from "@/lib/ui";
+import { NotesStore } from "@/lib/notes-store";
 const template = `
 <style>
   .nt-row{transition:background-color .12s ease}
@@ -186,7 +187,7 @@ const template = `
                         [style.border-color]="brand.primaryColor"
                         [attr.aria-describedby]="fieldError() ? 'note-help note-error' : 'note-help'"
                         [attr.aria-invalid]="fieldError() ? 'true' : null"
-                        [(ngModel)]="draft"></textarea>
+                        [ngModel]="draft()" (ngModelChange)="draft.set($event)"></textarea>
 
               @if (fieldError()) {
                 <p id="note-error" class="mt-2 flex items-start gap-2 text-sm font-semibold" [style.color]="brand.accentColor">
@@ -267,81 +268,36 @@ const template = `
   imports: [...UI_KIT, FormsModule],
   template,
 })
-export default class Screen extends ScreenBase {
-  now = '7 Dec 2026, 14:36';
-  nextNum = signal(215);
+export default class Screen extends ScreenBase implements OnDestroy {
+  private readonly store = inject(NotesStore);
 
-  notes = signal([
-    {
-      id: 'n-214',
-      title: 'Flat viewing checklist',
-      created_at: '3 Dec 2026, 08:12',
-      updated_at: '7 Dec 2026, 09:14',
-      content: "Flat viewing checklist\n\nAsk when the boiler was last serviced and whether the landlord still holds the certificate.\nCheck the mobile signal in the back bedroom. It was one bar last time.\nBins go out Tuesday night, recycling every other week.\nRent 1,275 a month, deposit five weeks, free from 2 February.\nAgent is Hollis and Court, ask for Dervla.\n\nSecond viewing booked for Saturday at 11. Bring the tape measure for the alcove."
-    },
-    {
-      id: 'n-213',
-      title: 'Sourdough, second try at 70% hydration',
-      created_at: '29 Nov 2026, 17:40',
-      updated_at: '6 Dec 2026, 20:02',
-      content: "Sourdough, second try at 70% hydration\n\n400g strong white, 100g wholemeal, 350g water, 10g salt.\nLevain at 9pm, bulk until noon, four sets of folds.\nThe first loaf came out dense. Shorten the bulk by an hour and bake with the lid on for 22 minutes."
-    },
-    {
-      id: 'n-212',
-      title: "Call the surgery about Mum's referral",
-      created_at: '24 Nov 2026, 09:05',
-      updated_at: '6 Dec 2026, 16:40',
-      content: "Call the surgery about Mum's referral\n\nAsk for Dr Ellery's secretary, the line opens at 8.30.\nThe reference on the letter is RF-20884.\nThey said six weeks from 12 November, so chase again on the 24th if nothing has arrived."
-    },
-    {
-      id: 'n-211',
-      title: 'Books Ines listed at dinner',
-      created_at: '5 Dec 2026, 22:11',
-      updated_at: '5 Dec 2026, 22:17',
-      content: "Books Ines listed at dinner\n\nThe Dawn of Everything, Graeber and Wengrow\nA Month in the Country, J L Carr\nThe Peregrine, Baker. She said read it slowly.\nCheck the Bearpit stall on Saturday before buying any of them new."
-    },
-    {
-      id: 'n-210',
-      title: 'Bike: rear brake rubbing',
-      created_at: '4 Dec 2026, 11:02',
-      updated_at: '4 Dec 2026, 11:05',
-      content: "Bike: rear brake rubbing\n\nIt started after the wheel came out on Sunday, so the wheel is probably not sitting square in the dropouts.\nLoosen the quick release and reseat it first. If it still rubs, the caliper needs centring.\nSpare pads are in the blue tin on the shelf."
-    },
-    {
-      id: 'n-209',
-      title: 'Router reset steps',
-      created_at: '18 Oct 2026, 19:22',
-      updated_at: '3 Dec 2026, 08:51',
-      content: "Router reset steps\n\nHold the pinhole on the back for ten seconds until the light blinks amber.\nThe network name and key are printed on the sticker under the unit.\nIt takes about four minutes to come back. Do not unplug it in between."
-    },
-    {
-      id: 'n-208',
-      title: "Gift ideas for Dad's 70th",
-      created_at: '21 Nov 2026, 12:48',
-      updated_at: '1 Dec 2026, 19:30',
-      content: "Gift ideas for Dad's 70th\n\nLunch at the Lido is booked for 14 March, twelve people.\nIdeas so far: the Mendips map framed, a thermos that actually holds heat, the Bill Evans box set.\nAsk Rhian what she is getting so we do not double up."
-    },
-    {
-      id: 'n-207',
-      title: 'Questions for the letting agent',
-      created_at: '29 Nov 2026, 13:04',
-      updated_at: '29 Nov 2026, 13:12',
-      content: "Questions for the letting agent\n\nHow long has the flat been empty?\nIs the deposit protected, and in which scheme?\nAre there plans to sell within the next two years?\nWho handles repairs out of hours?"
-    }
-  ]);
+  notes = computed(() =>
+    [...this.store.notes()].sort((a, b) => (a.updated_at < b.updated_at ? 1 : -1)),
+  );
 
-  openId = signal('n-214');
+  openId = signal(null);
   isNew = signal(false);
-  draft = signal("Flat viewing checklist\n\nAsk when the boiler was last serviced and whether the landlord still holds the certificate.\nCheck the mobile signal in the back bedroom. It was one bar last time.\nBins go out Tuesday night, recycling every other week.\nRent 1,275 a month, deposit five weeks, free from 2 February.\nAgent is Hollis and Court, ask for Dervla.\n\nSecond viewing booked for Saturday at 11. Bring the tape measure for the alcove.");
+  draft = signal("");
 
-  state = signal('ready');
+  constructor() {
+    super();
+    const first = this.notes()[0];
+    if (first) {
+      this.openId.set(first.id);
+      this.draft.set(first.content);
+    } else {
+      this.isNew.set(true);
+    }
+  }
+
+  state = signal("ready");
   flash = signal(null);
   fieldError = signal(null);
   confirmDelete = signal(false);
   pendingId = signal(null);
 
   openNote = computed(() => this.notes().find((n) => n.id === this.openId()) || null);
-  openTitle = computed(() => (this.openNote() ? this.openNote().title : 'this note'));
+  openTitle = computed(() => (this.openNote() ? this.openNote().title : "this note"));
 
   dirty = computed(() => {
     if (this.isNew()) return this.draft().length > 0;
@@ -350,34 +306,49 @@ export default class Screen extends ScreenBase {
   });
 
   headingTitle = computed(() => {
-    if (this.isNew()) return this.firstLine(this.draft()) || 'New note';
-    return this.openNote() ? this.openNote().title : 'No note open';
+    if (this.isNew()) return this.firstLine(this.draft()) || "New note";
+    return this.openNote() ? this.openNote().title : "No note open";
   });
 
   subline = computed(() => {
-    if (this.isNew()) return 'Not saved yet. Nothing is written to this browser until you save.';
+    if (this.isNew()) return "Not saved yet. Nothing is written to this browser until you save.";
     const n = this.openNote();
-    if (!n) return 'This browser holds no notes right now.';
-    return 'Edited ' + n.updated_at + '. Kept in this browser on this device only.';
+    if (!n) return "This browser holds no notes right now.";
+    return "Edited " + n.updated_at + ". Kept in this browser on this device only.";
   });
 
-  createdLabel = computed(() => (this.isNew() || !this.openNote() ? 'Not saved yet' : this.openNote().created_at));
-  editedLabel = computed(() => (this.isNew() || !this.openNote() ? 'Not saved yet' : this.openNote().updated_at));
-  idLabel = computed(() => (this.isNew() || !this.openNote() ? 'Given when you save' : this.openNote().id));
-  words = computed(() => this.draft().trim().split(/\s+/).filter((w) => w.length > 0).length);
+  createdLabel = computed(() =>
+    this.isNew() || !this.openNote() ? "Not saved yet" : this.openNote().created_at,
+  );
+  editedLabel = computed(() =>
+    this.isNew() || !this.openNote() ? "Not saved yet" : this.openNote().updated_at,
+  );
+  idLabel = computed(() =>
+    this.isNew() || !this.openNote() ? "Given when you save" : this.openNote().id,
+  );
+  words = computed(
+    () =>
+      this.draft()
+        .trim()
+        .split(/\s+/)
+        .filter((w) => w.length > 0).length,
+  );
   chars = computed(() => this.draft().length);
 
   pendingCopy = computed(() => {
     const p = this.pendingId();
-    if (!p) return '';
-    if (p === 'new') return 'Starting a new note leaves these edits behind.';
+    if (!p) return "";
+    if (p === "new") return "Starting a new note leaves these edits behind.";
     const n = this.notes().find((x) => x.id === p);
-    return 'Opening ' + (n ? n.title : 'another note') + ' leaves these edits behind.';
+    return "Opening " + (n ? n.title : "another note") + " leaves these edits behind.";
   });
 
   firstLine(text) {
-    const line = text.split('\n').map((s) => s.trim()).find((s) => s.length > 0);
-    return line ? line.slice(0, 70) : '';
+    const line = text
+      .split("\n")
+      .map((s) => s.trim())
+      .find((s) => s.length > 0);
+    return line ? line.slice(0, 70) : "";
   }
 
   setState(value) {
@@ -396,30 +367,36 @@ export default class Screen extends ScreenBase {
   loadInto(id) {
     const n = this.notes().find((x) => x.id === id);
     this.openId.set(n ? n.id : null);
-    this.draft.set(n ? n.content : '');
+    this.draft.set(n ? n.content : "");
     this.isNew.set(false);
     this.confirmDelete.set(false);
     this.fieldError.set(null);
     this.flash.set(null);
     this.pendingId.set(null);
-    if (this.state() === 'error') this.state.set('ready');
+    if (this.state() === "error") this.state.set("ready");
   }
 
   openNoteById(id) {
     if (id === this.openId() && !this.isNew()) return;
-    if (this.dirty()) { this.pendingId.set(id); return; }
+    if (this.dirty()) {
+      this.pendingId.set(id);
+      return;
+    }
     this.loadInto(id);
   }
 
   startNew() {
-    if (this.dirty()) { this.pendingId.set('new'); return; }
+    if (this.dirty()) {
+      this.pendingId.set("new");
+      return;
+    }
     this.beginNew();
   }
 
   beginNew() {
     this.isNew.set(true);
     this.openId.set(null);
-    this.draft.set('');
+    this.draft.set("");
     this.flash.set(null);
     this.fieldError.set(null);
     this.confirmDelete.set(false);
@@ -434,60 +411,75 @@ export default class Screen extends ScreenBase {
         this.isNew.set(false);
         const first = this.notes()[0];
         if (first) this.loadInto(first.id);
-        else { this.openId.set(null); this.draft.set(''); }
-        this.flash.set('Empty note discarded. Nothing was written to this browser.');
+        else {
+          this.openId.set(null);
+          this.draft.set("");
+        }
+        this.flash.set("Empty note discarded. Nothing was written to this browser.");
         return;
       }
-      this.fieldError.set('A note needs at least one line of text. Type something, or delete the note instead.');
+      this.fieldError.set(
+        "A note needs at least one line of text. Type something, or delete the note instead.",
+      );
       return;
     }
-    if (this.state() === 'error') return;
+    if (this.state() === "error") return;
 
-    const title = this.firstLine(text);
     if (this.isNew()) {
-      const id = 'n-' + this.nextNum();
-      this.nextNum.set(this.nextNum() + 1);
-      const record = { id: id, title: title, content: text, created_at: this.now, updated_at: this.now };
-      this.notes.set([record].concat(this.notes()));
-      this.openId.set(id);
+      const saved = this.store.add(text);
+      this.openId.set(saved.id);
       this.isNew.set(false);
-      this.flash.set('Saved to this browser at 14:36.');
+      this.flash.set("Saved to this browser.");
       return;
     }
 
     const id = this.openId();
-    const rest = this.notes().filter((n) => n.id !== id);
-    const current = this.notes().find((n) => n.id === id);
-    if (!current) return;
-    const updated = { id: id, title: title, content: text, created_at: current.created_at, updated_at: this.now };
-    this.notes.set([updated].concat(rest));
-    this.flash.set('Saved to this browser at 14:36.');
+    if (!id) return;
+    this.store.update(id, text);
+    this.flash.set("Saved to this browser.");
+  }
+
+  /**
+   * Save-on-exit (AC-001, AC-002): leaving the note persists typed text with a
+   * created/edited timestamp, or drops it silently if nothing was ever typed.
+   */
+  ngOnDestroy() {
+    if (this.isNew()) {
+      const text = this.draft();
+      if (text.trim()) this.store.add(text);
+      return;
+    }
+    if (this.dirty()) {
+      const id = this.openId();
+      const text = this.draft();
+      if (id && text.trim()) this.store.update(id, text);
+    }
   }
 
   retrySave() {
-    this.state.set('ready');
+    this.state.set("ready");
     this.save();
   }
 
   reloadFromDevice() {
     const n = this.openNote();
-    this.state.set('ready');
+    this.state.set("ready");
     if (n) this.draft.set(n.content);
-    this.flash.set('Reloaded from this browser.');
+    this.flash.set("Reloaded from this browser.");
   }
 
   saveAndSwitch() {
     const target = this.pendingId();
     this.save();
     this.pendingId.set(null);
-    if (target === 'new') this.beginNew();
+    if (target === "new") this.beginNew();
     else if (target) this.loadInto(target);
   }
 
   discardAndSwitch() {
     const target = this.pendingId();
     this.pendingId.set(null);
-    if (target === 'new') this.beginNew();
+    if (target === "new") this.beginNew();
     else if (target) this.loadInto(target);
   }
 
@@ -503,22 +495,22 @@ export default class Screen extends ScreenBase {
 
   cancelDelete() {
     this.confirmDelete.set(false);
-    this.flash.set('Delete cancelled. The note is still here.');
+    this.flash.set("Delete cancelled. The note is still here.");
   }
 
   deleteNow() {
     const id = this.openId();
     const gone = this.openTitle();
-    const rest = this.notes().filter((n) => n.id !== id);
-    this.notes.set(rest);
+    this.store.remove(id);
+    const rest = this.notes();
     this.confirmDelete.set(false);
     if (rest.length > 0) {
       this.loadInto(rest[0].id);
-      this.flash.set('Deleted ' + gone + ' from this browser.');
+      this.flash.set("Deleted " + gone + " from this browser.");
     } else {
       this.openId.set(null);
       this.isNew.set(false);
-      this.draft.set('');
+      this.draft.set("");
       this.flash.set(null);
     }
   }
