@@ -1,15 +1,8 @@
 import { Injectable, signal } from "@angular/core";
 
-/** A note kept in this browser's own storage. No server copy, no sync. */
-export interface StoredNote {
-  id: string;
-  title: string;
-  content: string;
-  created_at: string;
-  updated_at: string;
-}
+import { loadNotes, saveNotes, type StoredNote } from "@/lib/notes-storage";
 
-const STORAGE_KEY = "notes-app:notes";
+export type { StoredNote };
 
 function pad(n: number): string {
   return n < 10 ? "0" + n : String(n);
@@ -38,34 +31,18 @@ function makeId(): string {
   return "note-" + Date.now() + "-" + Math.random().toString(16).slice(2);
 }
 
-function loadInitial(): StoredNote[] {
-  if (typeof window === "undefined") return [];
-  try {
-    const raw = window.localStorage.getItem(STORAGE_KEY);
-    if (!raw) return [];
-    const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? (parsed as StoredNote[]) : [];
-  } catch {
-    return [];
-  }
-}
-
 /**
- * Notes live in this browser's own storage only: no server, no sync. Every screen that
- * reads or writes notes goes through this one signal-backed store, so a note created or
- * edited on one screen is immediately visible on another.
+ * Notes live in this browser's own storage only: no server, no sync (AC-013, AC-014).
+ * Every screen that reads or writes notes goes through this one signal-backed store, so
+ * a note created or edited on one screen is immediately visible on another. The actual
+ * reading from and writing to local storage is done by notes-storage.ts.
  */
 @Injectable({ providedIn: "root" })
 export class NotesStore {
-  readonly notes = signal<StoredNote[]>(loadInitial());
+  readonly notes = signal<StoredNote[]>(loadNotes());
 
   private persist(): void {
-    if (typeof window === "undefined") return;
-    try {
-      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(this.notes()));
-    } catch {
-      // Storage unavailable (private mode, quota): the write just won't persist.
-    }
+    saveNotes(this.notes());
   }
 
   /**
