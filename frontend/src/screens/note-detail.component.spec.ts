@@ -118,6 +118,61 @@ describe("Note screen", () => {
     expect(component.draft()).toBe("First note\nAlpha content, line one\nAlpha content, line two");
   });
 
+  it("[AC-004] updates the stored content and sets a new last-edited timestamp when an existing note is edited and saved", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    try {
+      vi.setSystemTime(new Date("2026-12-01T09:00:00"));
+      TestBed.configureTestingModule({ imports: [Screen], providers: [provideRouter([])] });
+      const store = TestBed.inject(NotesStore);
+      const note = store.add("Shopping list\nMilk, eggs, bread");
+      const createdEditedAt = note.updated_at;
+
+      const fixture = TestBed.createComponent(Screen);
+      fixture.detectChanges();
+      await fixture.whenStable();
+
+      const component = fixture.componentInstance;
+      component.openNoteById(note.id);
+      await fixture.whenStable();
+
+      vi.setSystemTime(new Date("2026-12-07T15:30:00"));
+      component.draft.set("Shopping list\nMilk, eggs, bread, butter");
+      await fixture.whenStable();
+      component.save();
+      await fixture.whenStable();
+
+      const saved = store.notes().find((n) => n.id === note.id);
+      expect(saved.content).toBe("Shopping list\nMilk, eggs, bread, butter");
+      expect(saved.updated_at).not.toBe(createdEditedAt);
+      expect(saved.updated_at).toContain("2026-12-07");
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("[AC-005] reflects the new first line in the notes-on-this-device panel after saving an edit", async () => {
+    TestBed.configureTestingModule({ imports: [Screen], providers: [provideRouter([])] });
+    const store = TestBed.inject(NotesStore);
+    const note = store.add("Original title\nSome body text");
+
+    const fixture = TestBed.createComponent(Screen);
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    const component = fixture.componentInstance;
+    component.openNoteById(note.id);
+    await fixture.whenStable();
+
+    component.draft.set("Renamed title\nSome body text");
+    await fixture.whenStable();
+    component.save();
+    await fixture.whenStable();
+
+    expect(store.notes().find((n) => n.id === note.id).title).toBe("Renamed title");
+    expect(fixture.nativeElement.textContent).toContain("Renamed title");
+    expect(fixture.nativeElement.textContent).not.toContain("Original title");
+  });
+
   it("[AC-016] lays out the editor and the notes-on-this-device panel side by side for a large screen", async () => {
     TestBed.configureTestingModule({ imports: [Screen], providers: [provideRouter([])] });
     const store = TestBed.inject(NotesStore);

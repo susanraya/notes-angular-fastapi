@@ -33,6 +33,24 @@ describe("Notes screen", () => {
     expect(fixture.nativeElement.textContent).toContain("No notes yet.");
   });
 
+  it("[AC-005] shows the updated title in the list after a note's first line is edited and saved", async () => {
+    TestBed.configureTestingModule({ imports: [Screen], providers: [provideRouter([])] });
+    const store = TestBed.inject(NotesStore);
+    const note = store.add("Original title\nSome body text");
+
+    const fixture = TestBed.createComponent(Screen);
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    expect(fixture.nativeElement.textContent).toContain("Original title");
+
+    store.update(note.id, "Renamed title\nSome body text");
+    await fixture.whenStable();
+
+    expect(fixture.nativeElement.textContent).toContain("Renamed title");
+    expect(fixture.nativeElement.textContent).not.toContain("Original title");
+  });
+
   it("[AC-016] lays out the search field and every column for a large screen", async () => {
     TestBed.configureTestingModule({ imports: [Screen], providers: [provideRouter([])] });
     const store = TestBed.inject(NotesStore);
