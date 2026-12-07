@@ -2,6 +2,48 @@
 openapi: 3.1.0
 info:
   title: notes angular fastapi
-  version: architecture-v0
+  version: architecture-v1
   description: Designed API from the approved architecture (not extracted from code).
-paths: {}
+paths:
+  /health:
+    get:
+      summary: Liveness/readiness check for the scaffolded FastAPI service.
+      description: Liveness/readiness check for the scaffolded FastAPI service.
+      operationId: get_health
+      parameters: []
+      responses:
+        '200':
+          description: '{ "status": "ok" }'
+  /version:
+    get:
+      summary: Returns the deployed backend version for diagnostics.
+      description: Returns the deployed backend version for diagnostics.
+      operationId: get_version
+      parameters: []
+      responses:
+        '200':
+          description: '{ "version": "<build-version>" }'
+components:
+  schemas:
+    note:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        content:
+          type: string
+        title:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+      required:
+      - id
+      - content
+      - title
+      - created_at
+      - updated_at
